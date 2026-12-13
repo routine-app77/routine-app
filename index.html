@@ -1,20 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-  <script>
-const manifestData = {
-  name: "Daily Routine Tracker",
-  short_name: "Routine App",
-  start_url: "./",
-  display: "standalone",
-  background_color: "#121212",
-  theme_color: "#121212"
-};
-const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
-const manifestLink = document.createElement("link");
-manifestLink.rel = "manifest";
-manifestLink.href = URL.createObjectURL(manifestBlob);
-document.head.appendChild(manifestLink);
-  </script>
+  <link rel="manifest" href="manifest.json">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
