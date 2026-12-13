@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121212" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Daily Discipline Companion</title>
+
+  <!-- Safe Puter.js v2 loader: async + onerror fallback so offline mode never breaks -->
+  <script async src="https://js.puter.com/v2/" onerror="window.__puterLoadFailed=true"></script>
+
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1E1E1E;
+      --card-2: #252525;
+      --border: #2E2E2E;
+      --text: #F5F5F5;
+      --text-muted: #A3A3A3;
+      --text-dim: #737373;
+      --gold: #D4AF37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --emerald: #34A874;
+      --emerald-soft: rgba(52, 168, 116, 0.15);
+      --danger: #CF6679;
+      --danger-soft: rgba(207, 102, 121, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(18, 18, 18, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    }
+
+    .app-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .digital-clock {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-right: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pill-gold {
+      border-color: rgba(212, 175, 55, 0.38);
+      background: var(--gold-soft);
+      color: #E7C860;
+    }
+
+    .pill-emerald {
+      border-color: rgba(52, 168, 116, 0.38);
+      background: var(--emerald-soft);
+      color: #63D19E;
+    }
+
+    .net-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .pill-offline .net-dot {
+      background: var(--gold);
+    }
+
+    .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--card-2);
+      border-color: #404040;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      border-color: rgba(212, 175, 55, 0.45);
+      background: var(--gold-soft);
+      color: #E7C860;
+    }
+
+    .btn-gold:hover {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+    }
+
+    .btn-emerald {
+      border-color: rgba(52, 168, 116, 0.45);
+      background: var(--emerald-soft);
+      color: #63D19E;
+    }
+
+    .btn-danger {
+      border-color: rgba(207, 102, 121, 0.4);
+      color: #E58C9C;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      max-width: 720px;
+      margin: 9px auto 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), rgba(52, 168, 116, 0.14));
+      border: 1px solid var(--gold);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-msg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .alert-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Main Workspace */
+    .main-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .center-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* Switch Block Row */
+    .switcher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 7px var(--emerald);
+    }
+
+    .status-dot.preview {
+      background: var(--gold);
+      box-shadow: none;
+    }
+
+    .switch-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .switch-select {
+      appearance: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 500;
+      padding: 6px 26px 6px 10px;
+      cursor: pointer;
+      max-width: 220px;
+      background-image: linear-gradient(45deg, transparent 50%, #A3A3A3 50%),
+                        linear-gradient(135deg, #A3A3A3 50%, transparent 50%);
+      background-position: calc(100% - 13px) 52%, calc(100% - 8px) 52%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .switch-select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* Single-Focus Active Card */
+    .focus-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .focus-top {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .focus-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .time-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .count-badge {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .focus-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .timer-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .timer-caption {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .timer-digits {
+      font-size: 1.95rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .timer-digits.final-five {
+      color: var(--gold);
+    }
+
+    .progress-bar-track {
+      height: 3px;
+      background: #282828;
+      width: 100%;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--emerald));
+      transition: width 0.5s linear;
+    }
+
+    .focus-body {
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .check-item:hover {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: var(--border);
+    }
+
+    .cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 5px;
+      border: 1.5px solid #555;
+      background: #141414;
+      margin-top: 1px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .cb:checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .cb:checked::after {
+      content: "";
+      width: 5px;
+      height: 10px;
+      border: solid #0E1A13;
+      border-width: 0 2px 2px 0;
+      transform: rotate(42deg) translate(-0.5px, -0.5px);
+    }
+
+    .cb.milestone:checked {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .cb-text {
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .cb:checked + .cb-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(163, 163, 163, 0.45);
+    }
+
+    /* Rest & Sleep Screen */
+    .sleep-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .sleep-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 5-Minute Reflection Box */
+    .reflection-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #161616;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reflection-card.final-five-highlight {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25);
+    }
+
+    .reflection-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .reflection-btn:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .reflection-heading {
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .final-five-tag {
+      display: none;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .reflection-card.final-five-highlight .final-five-tag {
+      display: inline-block;
+    }
+
+    .reflection-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .reflection-body {
+      display: none;
+      padding: 4px 12px 12px;
+      border-top: 1px solid var(--border);
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .reflection-card.open .reflection-body {
+      display: grid;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      padding: 8px 9px;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* Bottom Action Dock */
+    .action-dock {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dock-btn {
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      border-radius: var(--radius-sm);
+      justify-content: space-between;
+    }
+
+    .dock-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dock-btn.report-ready {
+      border-color: rgba(212, 175, 55, 0.5);
+      background: var(--gold-soft);
+      color: #E7C860;
+    }
+
+    /* Overlay Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90dvh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .modal-content {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Goals & Trackers inside Standards Modal */
+    .section-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .milestone-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tracker-box {
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tracker-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tracker-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:hover {
+      background: var(--card-2);
+    }
+
+    .num-input {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .mini-track {
+      height: 5px;
+      background: #282828;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--emerald));
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .tracker-pct {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Report Modal Styles */
+    .report-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .report-box {
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--emerald-soft);
+      color: #63D19E;
+    }
+
+    .ai-badge.offline {
+      background: var(--gold-soft);
+      color: #E7C860;
+    }
+
+    .advice-summary {
+      font-size: 0.87rem;
+      color: var(--text);
+    }
+
+    .advice-list {
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .quote-panel {
+      background: #141414;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quote-text {
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .quote-author {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .log-scroll {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .log-row {
+      border-left: 2px solid var(--border);
+      padding-left: 8px;
+      font-size: 0.8rem;
+    }
+
+    .log-row-title {
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    .task-diff-details summary {
+      cursor: pointer;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .task-diff-grid {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.77rem;
+    }
+
+    .task-diff-grid ul {
+      padding-left: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .focus-top {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .timer-box {
+        text-align: left;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .timer-digits {
+        font-size: 1.6rem;
+      }
+
+      .reflection-body,
+      .tracker-grid,
+      .task-diff-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-dock {
+        grid-template-columns: 1fr;
+      }
+
+      .switch-select {
+        max-width: 175px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="bar-left">
+        <div id="liveClock" class="digital-clock tabular">00:00:00</div>
+        <span id="janCountdownPill" class="pill pill-gold tabular">Jan 13, 2027: --d --h</span>
+        <span id="streakPill" class="pill pill-emerald tabular">Streak: 0d</span>
+        <span id="netPill" class="pill"><span class="net-dot"></span><span id="netLabel">Online</span></span>
+      </div>
+
+      <div class="bar-right">
+        <button id="alertsBtn" type="button" class="btn btn-gold">Alerts &amp; Sound</button>
+        <button id="testAlertBtn" type="button" class="btn" title="Test chime &amp; banner">Test</button>
+      </div>
+    </div>
+
+    <!-- In-App Banner Fallback -->
+    <div id="alertBanner" class="alert-banner" role="status" aria-live="polite">
+      <div class="alert-msg">
+        <span class="alert-dot"></span>
+        <span id="alertBannerText">Alert</span>
+      </div>
+      <button id="dismissBannerBtn" type="button" class="btn" style="padding:4px 9px;">Dismiss</button>
+    </div>
+  </header>
+
+  <!-- Main Single-Focus Screen -->
+  <main class="main-shell">
+    <div class="center-stack">
+      <!-- Switch Block Row -->
+      <div class="switcher-row">
+        <div class="live-status">
+          <span id="liveDot" class="status-dot"></span>
+          <span id="liveModeText">Active Interval</span>
+          <button id="backToLiveBtn" type="button" class="btn" style="display:none; padding:3px 8px; font-size:0.72rem;">
+            Back to Live
+          </button>
+        </div>
+
+        <div class="switch-controls">
+          <label for="switchSelect" style="font-size:0.75rem; color:var(--text-muted);">Switch Block:</label>
+          <select id="switchSelect" class="switch-select"></select>
+        </div>
+      </div>
+
+      <!-- Single-Focus Active Card -->
+      <section class="focus-card" aria-live="polite">
+        <div class="focus-top">
+          <div>
+            <div class="focus-meta">
+              <span id="blockTimeRange" class="time-badge tabular">--:-- – --:--</span>
+              <span id="blockProgressText" class="count-badge tabular">0/0 tasks</span>
+            </div>
+            <h1 id="blockTitle" class="focus-title">Loading...</h1>
+          </div>
+          <div class="timer-box">
+            <div id="timerLabel" class="timer-caption">Ends In</div>
+            <div id="timerDigits" class="timer-digits tabular">00:00</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-track">
+          <div id="blockProgressBar" class="progress-bar-fill"></div>
+        </div>
+
+        <div class="focus-body">
+          <div id="blockChecklist" class="checklist"></div>
+
+          <!-- Sleep Window Fallback Content -->
+          <div id="sleepScreen" class="sleep-box" style="display:none;">
+            <p class="sleep-desc">
+              Outside scheduled hours (07:30 – 22:00). Protect your sleep recovery so you wake up sharp at 07:30.
+            </p>
+            <div>
+              <button id="sleepReportBtn" type="button" class="btn btn-gold">View Today's Daily Report</button>
+            </div>
+          </div>
+
+          <!-- 5-Minute End-of-Interval Reflection Box -->
+          <div id="reflectionCard" class="reflection-card">
+            <button id="reflectionToggleBtn" type="button" class="reflection-btn" aria-expanded="false">
+              <span class="reflection-heading">
+                <span>5-Min Reflection</span>
+                <span class="final-five-tag">Final 5 Minutes</span>
+              </span>
+              <span id="reflectionHint" class="reflection-hint">Win / Challenge</span>
+            </button>
+            <div class="reflection-body">
+              <div class="input-group">
+                <label for="winInput" class="input-label">Win experienced:</label>
+                <input id="winInput" type="text" class="text-input" placeholder="What went well?" maxlength="180" />
+              </div>
+              <div class="input-group">
+                <label for="challengeInput" class="input-label">Challenge experienced:</label>
+                <input id="challengeInput" type="text" class="text-input" placeholder="What tested your focus?" maxlength="180" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom 2-Button Action Dock -->
+    <div class="action-dock">
+      <button id="openStandardsBtn" type="button" class="btn dock-btn">
+        <span>Daily Standards &amp; Goals</span>
+        <span id="standardsBadge" class="dock-sub tabular">0/4</span>
+      </button>
+      <button id="openReportBtn" type="button" class="btn dock-btn">
+        <span>Daily Report</span>
+        <span id="reportBadge" class="dock-sub tabular">21:00 AI</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal 1: Quick Daily Non-Negotiables & Long-Term Trackers -->
+  <div id="standardsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="standardsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="standardsTitle" class="modal-title">Daily Standards &amp; Goals</h2>
+          <p class="modal-sub">Non-negotiables reset daily • Milestones &amp; income persist</p>
+        </div>
+        <button id="closeStandardsBtn" type="button" class="btn">Done</button>
+      </div>
+
+      <div class="modal-content">
+        <div>
+          <div class="section-label">All-Day Non-Negotiables</div>
+          <div id="nonNegList" class="checklist"></div>
+        </div>
+
+        <div class="milestone-card">
+          <div class="section-label" style="margin-bottom:4px;">Persistent Milestone (Does Not Reset Daily)</div>
+          <label class="check-item" style="padding:4px 0; background:transparent; border:none;">
+            <input id="fastingMilestoneCb" type="checkbox" class="cb milestone" />
+            <span class="cb-text" style="font-size:0.88rem;">Fast at least once before January 13, 2027</span>
+          </label>
+        </div>
+
+        <div>
+          <div class="section-label">Persistent Progress Trackers</div>
+          <div class="tracker-grid">
+            <div class="tracker-box">
+              <span class="tracker-name">$100 Clipster Goal</span>
+              <div class="tracker-controls">
+                <button type="button" class="step-btn" data-goal="clipster" data-delta="-5">-</button>
+                <input id="clipsterInput" type="number" min="0" step="1" class="num-input tabular" />
+                <button type="button" class="step-btn" data-goal="clipster" data-delta="5">+</button>
+              </div>
+              <div class="mini-track"><div id="clipsterBar" class="mini-fill"></div></div>
+              <span id="clipsterPct" class="tracker-pct tabular">$0 / $100</span>
+            </div>
+
+            <div class="tracker-box">
+              <span class="tracker-name">$150 Total Income</span>
+              <div class="tracker-controls">
+                <button type="button" class="step-btn" data-goal="totalIncome" data-delta="-10">-</button>
+                <input id="totalIncomeInput" type="number" min="0" step="1" class="num-input tabular" />
+                <button type="button" class="step-btn" data-goal="totalIncome" data-delta="10">+</button>
+              </div>
+              <div class="mini-track"><div id="totalIncomeBar" class="mini-fill"></div></div>
+              <span id="totalIncomePct" class="tracker-pct tabular">$0 / $150</span>
+            </div>
+
+            <div class="tracker-box">
+              <span class="tracker-name">5+ Income Flows</span>
+              <div class="tracker-controls">
+                <button type="button" class="step-btn" data-goal="flows" data-delta="-1">-</button>
+                <input id="flowsInput" type="number" min="0" step="1" class="num-input tabular" />
+                <button type="button" class="step-btn" data-goal="flows" data-delta="1">+</button>
+              </div>
+              <div class="mini-track"><div id="flowsBar" class="mini-fill"></div></div>
+              <span id="flowsPct" class="tracker-pct tabular">0 / 5 flows</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Hybrid Online/Offline AI Daily Report -->
+  <div id="reportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="reportModalTitle" class="modal-title">End-of-Day Report</h2>
+          <p id="reportSub" class="modal-sub">Review • Sleep target 22:00</p>
+        </div>
+        <button id="closeReportBtn" type="button" class="btn">Close</button>
+      </div>
+
+      <div class="modal-content">
+        <!-- Completion Stats -->
+        <div class="report-stats-row">
+          <div class="stat-tile">
+            <div id="repPctVal" class="stat-val tabular">0%</div>
+            <div class="stat-lbl">Completion</div>
+          </div>
+          <div class="stat-tile">
+            <div id="repDoneVal" class="stat-val tabular" style="color:var(--emerald);">0</div>
+            <div class="stat-lbl">Completed</div>
+          </div>
+          <div class="stat-tile">
+            <div id="repMissedVal" class="stat-val tabular" style="color:var(--gold);">0</div>
+            <div class="stat-lbl">Missed / Left</div>
+          </div>
+        </div>
+
+        <!-- Completed vs Missed Expandable Breakdown -->
+        <details class="report-box task-diff-details">
+          <summary>View Completed vs. Missed Tasks</summary>
+          <div class="task-diff-grid">
+            <div>
+              <strong style="color:var(--emerald);">Completed</strong>
+              <ul id="completedTasksList"></ul>
+            </div>
+            <div>
+              <strong style="color:var(--gold);">Missed / Remaining</strong>
+              <ul id="missedTasksList"></ul>
+            </div>
+          </div>
+        </details>
+
+        <!-- Wins & Challenges Logged -->
+        <div class="report-box">
+          <div class="section-label" style="margin-bottom:2px;">Logged Wins &amp; Challenges</div>
+          <div id="reportLogs" class="log-scroll"></div>
+        </div>
+
+        <!-- AI / Offline Advice & Quote -->
+        <div class="report-box">
+          <div class="ai-header-row">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span class="section-label" style="margin:0;">End-of-Day Reflection</span>
+              <span id="reportModeBadge" class="ai-badge offline">Offline Engine</span>
+            </div>
+            <button id="generateAiBtn" type="button" class="btn btn-gold" style="padding:5px 9px; font-size:0.74rem;">
+              Generate AI Reflection &amp; Quote
+            </button>
+          </div>
+
+          <p id="repSummaryText" class="advice-summary"></p>
+          <ul id="repBulletsList" class="advice-list"></ul>
+
+          <div class="quote-panel">
+            <p id="repQuoteText" class="quote-text"></p>
+            <span id="repQuoteAuthor" class="quote-author"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span style="font-size:0.75rem; color:var(--text-muted);">70%+ daily completion preserves your streak.</span>
+        <button id="resetTodayBtn" type="button" class="btn btn-danger">Reset Today</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Reset Today Confirmation -->
+  <div id="resetConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
+    <div class="modal-sheet" style="max-width:360px;">
+      <div class="modal-header">
+        <h2 id="resetConfirmTitle" class="modal-title">Reset Today?</h2>
+      </div>
+      <div class="modal-content">
+        <p style="font-size:0.86rem; color:var(--text-muted);">
+          Clears today's interval tasks, daily non-negotiables, win/challenge reflections, and cached daily report. Your streak, fasting milestone, and income/flow trackers remain saved.
+        </p>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button id="cancelResetBtn" type="button" class="btn">Cancel</button>
+        <button id="confirmResetBtn" type="button" class="btn btn-danger">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------
+         1. Schedule, Standards & Quote Bank
+         ---------------------------------- */
+      var STORAGE_KEY = "daily_discipline_companion_v1";
+      var TARGET_DATE = new Date(2027, 0, 13, 0, 0, 0);
+
+      var BLOCKS = [
+        {
+          id: "b1",
+          start: "07:30",
+          end: "08:15",
+          startSec: 7 * 3600 + 30 * 60,
+          endSec: 8 * 3600 + 15 * 60,
+          title: "Wake Up & Morning Foundation",
+          tasks: [
+            { id: "b1_1", text: "Wake up on time (07:30)" },
+            { id: "b1_2", text: "Prayer Break 1" },
+            { id: "b1_3", text: "Intentional Healthy Meal" }
+          ]
+        },
+        {
+          id: "b2",
+          start: "08:15",
+          end: "09:45",
+          startSec: 8 * 3600 + 15 * 60,
+          endSec: 9 * 3600 + 45 * 60,
+          title: "Football Session 1 (Technical & Crossing)",
+          tasks: [
+            { id: "b2_1", text: "100+ juggles" },
+            { id: "b2_2", text: "Around the world" },
+            { id: "b2_3", text: "One right-back skill move" },
+            { id: "b2_4", text: "Whipping crosses & switching play" },
+            { id: "b2_5", text: "Prayer Break 2" }
+          ]
+        },
+        {
+          id: "b3",
+          start: "09:45",
+          end: "11:30",
+          startSec: 9 * 3600 + 45 * 60,
+          endSec: 11 * 3600 + 30 * 60,
+          title: "Productivity Block 1 (Edits & Income)",
+          tasks: [
+            { id: "b3_1", text: "Complete 1+ good edit daily" },
+            { id: "b3_2", text: "Work toward $100 Clipster / $150 total income goals" },
+            { id: "b3_3", text: "Build/manage 5+ income flows" },
+            { id: "b3_4", text: "Prayer Break 3" }
+          ]
+        },
+        {
+          id: "b4",
+          start: "11:30",
+          end: "13:00",
+          startSec: 11 * 3600 + 30 * 60,
+          endSec: 13 * 3600,
+          title: "Spiritual Growth",
+          tasks: [
+            { id: "b4_1", text: "Intentional Bible Reading" },
+            { id: "b4_2", text: "Growing the Kingdom of God" },
+            { id: "b4_3", text: "Prayer Break 4" }
+          ]
+        },
+        {
+          id: "b5",
+          start: "13:00",
+          end: "15:00",
+          startSec: 13 * 3600,
+          endSec: 15 * 3600,
+          title: "Skills, Gym & Practical Tasks",
+          tasks: [
+            { id: "b5_1", text: "Rotating skill (Boxing / Coding / Independency / Book reading & interpretation)" },
+            { id: "b5_2", text: "Gym session (train at least one body area)" },
+            { id: "b5_3", text: "Practical task (driving, gardening, or cleaning)" },
+            { id: "b5_4", text: "Prayer Break 5" }
+          ]
+        },
+        {
+          id: "b6",
+          start: "15:00",
+          end: "17:00",
+          startSec: 15 * 3600,
+          endSec: 17 * 3600,
+          title: "Football Session 2 (Defending & Tactical IQ)",
+          tasks: [
+            { id: "b6_1", text: "Ground slide tackles & aggression/physical contact in duels" },
+            { id: "b6_2", text: "Scanning/observation & right-back IQ" },
+            { id: "b6_3", text: "Prayer Break 6" }
+          ]
+        },
+        {
+          id: "b7",
+          start: "17:00",
+          end: "20:00",
+          startSec: 17 * 3600,
+          endSec: 20 * 3600,
+          title: "Productivity Block 2 & Evening Reset",
+          tasks: [
+            { id: "b7_1", text: "Dinner & evening reset" },
+            { id: "b7_2", text: "Zero social media distraction & no unnecessary zoning out" },
+            { id: "b7_3", text: "Extra income / edit progress" }
+          ]
+        },
+        {
+          id: "b8",
+          start: "20:00",
+          end: "21:30",
+          startSec: 20 * 3600,
+          endSec: 21 * 3600 + 30 * 60,
+          title: "Wind Down & Reflection",
+          tasks: [
+            { id: "b8_1", text: "Prayer Break 7" },
+            { id: "b8_2", text: "Fruits of the Spirit check" },
+            { id: "b8_3", text: "Next-day setup & preparation" }
+          ]
+        },
+        {
+          id: "b9",
+          start: "21:30",
+          end: "22:00",
+          startSec: 21 * 3600 + 30 * 60,
+          endSec: 22 * 3600,
+          title: "Lights Out Prep",
+          tasks: [
+            { id: "b9_1", text: "Screens off & lights out prep (asleep by 22:00)" }
+          ]
+        }
+      ];
+
+      var NON_NEGOTIABLES = [
+        { id: "nn_1", text: "Keep Jesus at the center all day" },
+        { id: "nn_2", text: "Talk to Christ in my mind throughout the day" },
+        { id: "nn_3", text: "Practice the Fruits of the Spirit" },
+        { id: "nn_4", text: "Abstain from social media distractions & unnecessary zoning out" }
+      ];
+
+      var TOTAL_SCHEDULE_TASKS = BLOCKS.reduce(function (s, b) { return s + b.tasks.length; }, 0);
+      var TOTAL_DAILY_TASKS = TOTAL_SCHEDULE_TASKS + NON_NEGOTIABLES.length;
+
+      var OFFLINE_QUOTES = [
+        // Faith
+        {
+          theme: "faith",
+          text: "Whatever you do, work at it with all your heart, as working for the Lord, not for human masters.",
+          author: "Colossians 3:23"
+        },
+        {
+          theme: "faith",
+          text: "But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, self-control.",
+          author: "Galatians 5:22-23"
+        },
+        {
+          theme: "faith",
+          text: "Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.",
+          author: "Galatians 6:9"
+        },
+        // Discipline
+        {
+          theme: "discipline",
+          text: "Discipline is the bridge between goals and accomplishment.",
+          author: "Jim Rohn"
+        },
+        {
+          theme: "discipline",
+          text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+          author: "Will Durant"
+        },
+        // Grit
+        {
+          theme: "grit",
+          text: "It does not matter how slowly you go as long as you do not stop.",
+          author: "Confucius"
+        },
+        {
+          theme: "grit",
+          text: "Do not pray for an easy life; pray for the strength to endure a difficult one.",
+          author: "Bruce Lee"
+        },
+        // Focus
+        {
+          theme: "focus",
+          text: "Starve your distractions, feed your focus.",
+          author: "Unknown"
+        },
+        {
+          theme: "focus",
+          text: "The successful warrior is the average man, with laser-like focus.",
+          author: "Bruce Lee"
+        },
+        // Overcoming Setbacks
+        {
+          theme: "setbacks",
+          text: "Our greatest glory is not in never falling, but in rising every time we fall.",
+          author: "Confucius"
+        },
+        {
+          theme: "setbacks",
+          text: "Fall seven times, stand up eight.",
+          author: "Japanese Proverb"
+        }
+      ];
+
+      /* ----------------------------------
+         2. Safe Date & localStorage Helpers
+         ---------------------------------- */
+      function getLocalDateKey(dateObj) {
+        var d = dateObj || new Date();
+        return d.getFullYear() + "-" +
+               String(d.getMonth() + 1).padStart(2, "0") + "-" +
+               String(d.getDate()).padStart(2, "0");
+      }
+
+      function dayDiffKeys(oldKey, newKey) {
+        if (!oldKey || !newKey) return 0;
+        var a = oldKey.split("-").map(Number);
+        var b = newKey.split("-").map(Number);
+        if (a.length !== 3 || b.length !== 3) return 0;
+        var t1 = new Date(a[0], a[1] - 1, a[2]).getTime();
+        var t2 = new Date(b[0], b[1] - 1, b[2]).getTime();
+        return Math.round((t2 - t1) / 86400000);
+      }
+
+      function safeLoad() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSave(st) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        } catch (err) {
+          // Safe ignore on quota or private mode
+        }
+      }
+
+      function defaultState(todayKey) {
+        return {
+          lastActiveDate: todayKey,
+          dailyChecks: {},
+          nonNegChecks: {},
+          reflections: {},
+          streak: 0,
+          fastingMilestone: false,
+          clipsterIncome: 0,
+          totalIncome: 0,
+          incomeFlows: 0,
+          soundEnabled: false,
+          cachedAiReport: null, // { date, summary, bullets, quoteText, quoteAuthor }
+          autoReportOpenedDate: null,
+          autoAiAttemptedDate: null
+        };
+      }
+
+      function countDailyDone(st) {
+        var count = 0;
+        BLOCKS.forEach(function (b) {
+          b.tasks.forEach(function (t) {
+            if (st.dailyChecks && st.dailyChecks[t.id]) count++;
+          });
+        });
+        NON_NEGOTIABLES.forEach(function (n) {
+          if (st.nonNegChecks && st.nonNegChecks[n.id]) count++;
+        });
+        return count;
+      }
+
+      function rolloverIfNeeded(st, todayKey) {
+        if (st.lastActiveDate === todayKey) return false;
+        var diff = dayDiffKeys(st.lastActiveDate, todayKey);
+        var prevRatio = TOTAL_DAILY_TASKS > 0 ? countDailyDone(st) / TOTAL_DAILY_TASKS : 0;
+
+        if (diff === 1 && prevRatio >= 0.7) {
+          st.streak += 1;
+        } else if (diff >= 1) {
+          st.streak = 0;
+        }
+
+        st.dailyChecks = {};
+        st.nonNegChecks = {};
+        st.reflections = {};
+        st.cachedAiReport = null;
+        st.lastActiveDate = todayKey;
+        return true;
+      }
+
+      function initAppState() {
+        var todayKey = getLocalDateKey(new Date());
+        var loaded = safeLoad();
+        if (!loaded) {
+          var fresh = defaultState(todayKey);
+          safeSave(fresh);
+          return fresh;
+        }
+        var st = {
+          lastActiveDate: typeof loaded.lastActiveDate === "string" ? loaded.lastActiveDate : todayKey,
+          dailyChecks: loaded.dailyChecks && typeof loaded.dailyChecks === "object" ? loaded.dailyChecks : {},
+          nonNegChecks: loaded.nonNegChecks && typeof loaded.nonNegChecks === "object" ? loaded.nonNegChecks : {},
+          reflections: loaded.reflections && typeof loaded.reflections === "object" ? loaded.reflections : {},
+          streak: Math.max(0, Math.floor(Number(loaded.streak) || 0)),
+          fastingMilestone: Boolean(loaded.fastingMilestone),
+          clipsterIncome: Math.max(0, Number(loaded.clipsterIncome) || 0),
+          totalIncome: Math.max(0, Number(loaded.totalIncome) || 0),
+          incomeFlows: Math.max(0, Math.floor(Number(loaded.incomeFlows) || 0)),
+          soundEnabled: Boolean(loaded.soundEnabled),
+          cachedAiReport: loaded.cachedAiReport && typeof loaded.cachedAiReport === "object" ? loaded.cachedAiReport : null,
+          autoReportOpenedDate: typeof loaded.autoReportOpenedDate === "string" ? loaded.autoReportOpenedDate : null,
+          autoAiAttemptedDate: typeof loaded.autoAiAttemptedDate === "string" ? loaded.autoAiAttemptedDate : null
+        };
+        rolloverIfNeeded(st, todayKey);
+        safeSave(st);
+        return st;
+      }
+
+      /* ----------------------------------
+         3. Runtime Variables
+         ---------------------------------- */
+      var appState = initAppState();
+      var livePhaseId = null;
+      var previewBlockId = null;
+      var reflectionManualMap = {};
+      var lastAlertedBlockId = null;
+      var lastAlertedReflectId = null;
+      var audioCtx = null;
+      var audioUnlocked = false;
+      var aiGenerating = false;
+
+      /* ----------------------------------
+         4. Audio & Notification Engine
+         ---------------------------------- */
+      function ensureAudioCtx() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playChime(kind) {
+        try {
+          var ctx = ensureAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") ctx.resume().catch(function () {});
+          var now = ctx.currentTime;
+          var notes = kind === "reflect"
+            ? [659.25, 880.00]
+            : [523.25, 659.25, 783.99, 1046.50];
+
+          notes.forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.09 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 1.15);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 1.2);
+          });
+        } catch (err) {
+          // Silent fallback
+        }
+      }
+
+      function requestNotifications() {
+        try {
+          if (typeof Notification !== "undefined" && Notification.permission === "default") {
+            Notification.requestPermission().catch(function () {});
+          }
+        } catch (err) {
+          // Ignore unsupported environments
+        }
+      }
+
+      function pushNotification(title, body) {
+        try {
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            new Notification(title, { body: body });
+          }
+        } catch (err) {
+          // Fallback to banner
+        }
+      }
+
+      function showBanner(msg) {
+        document.getElementById("alertBannerText").textContent = msg;
+        document.getElementById("alertBanner").classList.add("visible");
+      }
+
+      function triggerAlert(title, msg, kind) {
+        showBanner(msg);
+        if (audioUnlocked || appState.soundEnabled) {
+          playChime(kind);
+        }
+        pushNotification(title, msg);
+      }
+
+      function updateAlertsBtn() {
+        var btn = document.getElementById("alertsBtn");
+        if (audioUnlocked) {
+          btn.textContent = "Alerts Ready";
+          btn.className = "btn btn-emerald";
+        } else if (appState.soundEnabled) {
+          btn.textContent = "Tap for Audio";
+          btn.className = "btn btn-gold";
+        } else {
+          btn.textContent = "Alerts & Sound";
+          btn.className = "btn btn-gold";
+        }
+      }
+
+      /* ----------------------------------
+         5. Time & Phase Calculation
+         ---------------------------------- */
+      function getLivePhase(now) {
+        var sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        for (var i = 0; i < BLOCKS.length; i++) {
+          var b = BLOCKS[i];
+          if (sec >= b.startSec && sec < b.endSec) {
+            var rem = b.endSec - sec;
+            return {
+              id: b.id,
+              block: b,
+              remainingSec: rem,
+              progressPct: ((sec - b.startSec) / (b.endSec - b.startSec)) * 100,
+              inFinalFive: rem > 0 && rem <= 300
+            };
+          }
+        }
+        var morningSec = 7 * 3600 + 30 * 60;
+        var nightSec = 22 * 3600;
+        var remWake = sec < morningSec ? (morningSec - sec) : (86400 - sec) + morningSec;
+        var elapsed = sec >= nightSec ? (sec - nightSec) : (86400 - nightSec) + sec;
+        return {
+          id: "sleep",
+          block: null,
+          remainingSec: remWake,
+          progressPct: Math.min(100, Math.max(0, (elapsed / (9.5 * 3600)) * 100)),
+          inFinalFive: false
+        };
+      }
+
+      function findBlock(id) {
+        for (var i = 0; i < BLOCKS.length; i++) {
+          if (BLOCKS[i].id === id) return BLOCKS[i];
+        }
+        return null;
+      }
+
+      function fmtMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      }
+
+      function fmtHHMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 3600)).padStart(2, "0") + ":" +
+               String(Math.floor((s % 3600) / 60)).padStart(2, "0") + ":" +
+               String(s % 60).padStart(2, "0");
+      }
+
+      /* ----------------------------------
+         6. UI Rendering
+         ---------------------------------- */
+      function populateSwitchSelect(liveId) {
+        var sel = document.getElementById("switchSelect");
+        sel.innerHTML = "";
+
+        var optLive = document.createElement("option");
+        optLive.value = "__live__";
+        optLive.textContent = liveId === "sleep" ? "Live: Rest & Sleep" : "Live: Current Block";
+        sel.appendChild(optLive);
+
+        BLOCKS.forEach(function (b, idx) {
+          var done = 0;
+          b.tasks.forEach(function (t) { if (appState.dailyChecks[t.id]) done++; });
+          var opt = document.createElement("option");
+          opt.value = b.id;
+          opt.textContent = (idx + 1) + ". " + b.start + " (" + done + "/" + b.tasks.length + ") " + b.title;
+          sel.appendChild(opt);
+        });
+
+        sel.value = previewBlockId ? previewBlockId : "__live__";
+      }
+
+      function renderFocusCard(livePhase) {
+        var isPreview = Boolean(previewBlockId);
+        var block = isPreview ? findBlock(previewBlockId) : livePhase.block;
+
+        var dot = document.getElementById("liveDot");
+        var modeTxt = document.getElementById("liveModeText");
+        var backBtn = document.getElementById("backToLiveBtn");
+
+        if (isPreview) {
+          dot.className = "status-dot preview";
+          modeTxt.textContent = "Previewing Block";
+          backBtn.style.display = "inline-flex";
+        } else {
+          dot.className = "status-dot";
+          modeTxt.textContent = livePhase.block ? "Active Interval" : "Rest & Sleep Window";
+          backBtn.style.display = "none";
+        }
+
+        var listEl = document.getElementById("blockChecklist");
+        var sleepEl = document.getElementById("sleepScreen");
+        var refCard = document.getElementById("reflectionCard");
+        listEl.innerHTML = "";
+
+        if (!block) {
+          document.getElementById("blockTimeRange").textContent = "22:00 – 07:30";
+          document.getElementById("blockProgressText").textContent =
+            countDailyDone(appState) + "/" + TOTAL_DAILY_TASKS + " today";
+          document.getElementById("blockTitle").textContent = "Rest & Sleep Window";
+          sleepEl.style.display = "flex";
+          refCard.style.display = "none";
+          return;
+        }
+
+        sleepEl.style.display = "none";
+        refCard.style.display = "block";
+        document.getElementById("blockTimeRange").textContent = block.start + " – " + block.end;
+        document.getElementById("blockTitle").textContent = block.title;
+
+        var done = 0;
+        block.tasks.forEach(function (t) { if (appState.dailyChecks[t.id]) done++; });
+        document.getElementById("blockProgressText").textContent = done + "/" + block.tasks.length + " tasks";
+
+        block.tasks.forEach(function (t) {
+          var label = document.createElement("label");
+          label.className = "check-item";
+
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "cb";
+          cb.checked = Boolean(appState.dailyChecks[t.id]);
+          cb.addEventListener("change", function () {
+            appState.dailyChecks[t.id] = cb.checked;
+            safeSave(appState);
+            var dCount = 0;
+            block.tasks.forEach(function (item) { if (appState.dailyChecks[item.id]) dCount++; });
+            document.getElementById("blockProgressText").textContent = dCount + "/" + block.tasks.length + " tasks";
+            populateSwitchSelect(livePhase.id);
+            if (isModalOpen("reportModal")) renderReportUI();
+          });
+
+          var span = document.createElement("span");
+          span.className = "cb-text";
+          span.textContent = t.text;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          listEl.appendChild(label);
+        });
+
+        // 5-Minute Reflection Box
+        var refData = appState.reflections[block.id] || { win: "", challenge: "" };
+        document.getElementById("winInput").value = refData.win || "";
+        document.getElementById("challengeInput").value = refData.challenge || "";
+
+        var isLiveBlock = !isPreview && livePhase.block && livePhase.block.id === block.id;
+        var inFive = isLiveBlock && livePhase.inFinalFive;
+        var hasContent = Boolean((refData.win && refData.win.trim()) || (refData.challenge && refData.challenge.trim()));
+        var shouldOpen = inFive || Boolean(reflectionManualMap[block.id]);
+
+        refCard.classList.toggle("final-five-highlight", Boolean(inFive));
+        refCard.classList.toggle("open", shouldOpen);
+        document.getElementById("reflectionToggleBtn").setAttribute("aria-expanded", String(shouldOpen));
+        document.getElementById("reflectionHint").textContent = hasContent
+          ? "Saved"
+          : (inFive ? "Log win & challenge now" : "Win / Challenge");
+      }
+
+      function renderStandardsModal() {
+        var list = document.getElementById("nonNegList");
+        list.innerHTML = "";
+        var nnDone = 0;
+
+        NON_NEGOTIABLES.forEach(function (item) {
+          if (appState.nonNegChecks[item.id]) nnDone++;
+          var row = document.createElement("label");
+          row.className = "check-item";
+
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "cb";
+          cb.checked = Boolean(appState.nonNegChecks[item.id]);
+          cb.addEventListener("change", function () {
+            appState.nonNegChecks[item.id] = cb.checked;
+            safeSave(appState);
+            updateStandardsBadge();
+            if (isModalOpen("reportModal")) renderReportUI();
+          });
+
+          var span = document.createElement("span");
+          span.className = "cb-text";
+          span.textContent = item.text;
+
+          row.appendChild(cb);
+          row.appendChild(span);
+          list.appendChild(row);
+        });
+
+        document.getElementById("fastingMilestoneCb").checked = Boolean(appState.fastingMilestone);
+        updateStandardsBadge();
+        renderTrackers();
+      }
+
+      function updateStandardsBadge() {
+        var done = 0;
+        NON_NEGOTIABLES.forEach(function (n) {
+          if (appState.nonNegChecks[n.id]) done++;
+        });
+        document.getElementById("standardsBadge").textContent = done + "/" + NON_NEGOTIABLES.length;
+      }
+
+      function renderTrackers() {
+        var c = appState.clipsterIncome;
+        var t = appState.totalIncome;
+        var f = appState.incomeFlows;
+
+        document.getElementById("clipsterInput").value = c;
+        document.getElementById("clipsterBar").style.width = Math.min(100, (c / 100) * 100) + "%";
+        document.getElementById("clipsterPct").textContent = "$" + c + " / $100";
+
+        document.getElementById("totalIncomeInput").value = t;
+        document.getElementById("totalIncomeBar").style.width = Math.min(100, (t / 150) * 100) + "%";
+        document.getElementById("totalIncomePct").textContent = "$" + t + " / $150";
+
+        document.getElementById("flowsInput").value = f;
+        document.getElementById("flowsBar").style.width = Math.min(100, (f / 5) * 100) + "%";
+        document.getElementById("flowsPct").textContent = f + " / 5 flows";
+      }
+
+      function updateNetworkPill() {
+        var online = navigator.onLine !== false;
+        var pill = document.getElementById("netPill");
+        pill.classList.toggle("pill-offline", !online);
+        document.getElementById("netLabel").textContent = online ? "Online" : "Offline";
+      }
+
+      /* ----------------------------------
+         7. Hybrid Online/Offline AI Report
+         ---------------------------------- */
+      function collectDayAnalysis() {
+        var completed = [];
+        var missed = [];
+        var logs = [];
+        var combinedText = "";
+
+        BLOCKS.forEach(function (b) {
+          b.tasks.forEach(function (t) {
+            if (appState.dailyChecks[t.id]) completed.push(t.text);
+            else missed.push(b.start + " — " + t.text);
+          });
+          var r = appState.reflections[b.id];
+          if (r && ((r.win && r.win.trim()) || (r.challenge && r.challenge.trim()))) {
+            logs.push({
+              block: b.start + " – " + b.end + " | " + b.title,
+              win: (r.win || "").trim(),
+              challenge: (r.challenge || "").trim()
+            });
+            combinedText += " " + (r.win || "") + " " + (r.challenge || "");
+          }
+        });
+
+        NON_NEGOTIABLES.forEach(function (n) {
+          if (appState.nonNegChecks[n.id]) completed.push(n.text);
+          else missed.push("Standard — " + n.text);
+        });
+
+        var total = completed.length + missed.length;
+        var pct = total > 0 ? Math.round((completed.length / total) * 100) : 0;
+
+        return {
+          completed: completed,
+          missed: missed,
+          logs: logs,
+          pct: pct,
+          textLower: combinedText.toLowerCase()
+        };
+      }
+
+      function generateOfflineReport(analysis) {
+        var summary = "";
+        var bullets = [];
+        var txt = analysis.textLower;
+
+        if (analysis.pct >= 80) {
+          summary = "Outstanding discipline today (" + analysis.pct + "%). You honored your intervals, built real momentum toward January 13, 2027, and protected your standards.";
+        } else if (analysis.pct >= 55) {
+          summary = "Solid day at " + analysis.pct + "%. You showed up across key blocks — tighten up the missed transitions tomorrow to stay comfortably above the 70% streak line.";
+        } else {
+          summary = "Today finished at " + analysis.pct + "%. Do not dwell on missed boxes; wind down before 22:00 tonight and attack the 07:30 wake-up block first thing tomorrow.";
+        }
+
+        if (/social|scroll|phone|zone|distract|procrastin/.test(txt)) {
+          bullets.push("Address focus leaks: keep your phone out of reach during Productivity Blocks so social media and zoning out cannot steal momentum.");
+        } else {
+          bullets.push("Keep protecting your attention: zero social media distraction and zero unnecessary zoning out between blocks.");
+        }
+
+        if (/sleep|tire|wake|exhaust|late|energy/.test(txt)) {
+          bullets.push("Prioritize lights out by 22:00 tonight so 07:30 wake-up and both football sessions start with full energy.");
+        } else if (/edit|clipster|income|money|work|client/.test(txt)) {
+          bullets.push("Stay sharp on output: ship 1+ high-quality edit daily toward $100 Clipster, $150 total income, and 5+ income flows.");
+        } else {
+          bullets.push("Keep advancing your craft and finances: 1+ quality edit daily, football intensity, and building toward $150 total / 5+ income flows.");
+        }
+
+        bullets.push(
+          appState.fastingMilestone
+            ? "Keep Jesus at the center and continue walking in the Fruits of the Spirit tomorrow."
+            : "Keep Jesus at the center, practice the Fruits of the Spirit, and schedule your fast before January 13, 2027."
+        );
+
+        // Theme matching for quote
+        var theme = "discipline";
+        if (/jesus|god|pray|bible|faith|spirit|fast|kingdom/.test(txt)) {
+          theme = "faith";
+        } else if (/social|phone|scroll|focus|zone|distract/.test(txt)) {
+          theme = "focus";
+        } else if (/hard|fail|miss|struggl|tough|setback|tire|lost/.test(txt)) {
+          theme = "setbacks";
+        } else if (analysis.pct < 65) {
+          theme = "grit";
+        }
+
+        var pool = OFFLINE_QUOTES.filter(function (q) { return q.theme === theme; });
+        var q = pool[0] || OFFLINE_QUOTES[0];
+
+        return {
+          mode: "offline",
+          summary: summary,
+          bullets: bullets,
+          quoteText: q.text,
+          quoteAuthor: q.author
+        };
+      }
+
+      function extractPuterText(resp) {
+        if (!resp) return "";
+        if (typeof resp === "string") return resp;
+        if (resp.message && typeof resp.message.content === "string") {
+          return resp.message.content;
+        }
+        if (resp.message && Array.isArray(resp.message.content)) {
+          return resp.message.content
+            .map(function (part) { return part && part.text ? part.text : ""; })
+            .join("\n");
+        }
+        if (typeof resp.text === "string") return resp.text;
+        return String(resp);
+      }
+
+      function parseAiJson(rawText) {
+        if (!rawText) return null;
+        var cleaned = rawText.trim();
+        var fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch && fenceMatch[1]) {
+          cleaned = fenceMatch[1].trim();
+        } else {
+          var firstBrace = cleaned.indexOf("{");
+          var lastBrace = cleaned.lastIndexOf("}");
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+          }
+        }
+        try {
+          var obj = JSON.parse(cleaned);
+          if (obj && typeof obj.summary === "string" && Array.isArray(obj.bullets) && typeof obj.quoteText === "string") {
+            return {
+              mode: "ai",
+              date: getLocalDateKey(new Date()),
+              summary: obj.summary.trim(),
+              bullets: obj.bullets.slice(0, 3).map(function (b) { return String(b).trim(); }).filter(Boolean),
+              quoteText: obj.quoteText.trim(),
+              quoteAuthor: (obj.quoteAuthor ? String(obj.quoteAuthor).trim() : "Unknown")
+            };
+          }
+          return null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function isPuterAvailable() {
+        return Boolean(
+          navigator.onLine !== false &&
+          !window.__puterLoadFailed &&
+          typeof window.puter !== "undefined" &&
+          window.puter.ai &&
+          typeof window.puter.ai.chat === "function"
+        );
+      }
+
+      function runAiReportGeneration(isAutoTrigger) {
+        if (aiGenerating) return;
+        var analysis = collectDayAnalysis();
+
+        if (!isPuterAvailable()) {
+          applyReportContent(generateOfflineReport(analysis));
+          return;
+        }
+
+        aiGenerating = true;
+        var btn = document.getElementById("generateAiBtn");
+        btn.textContent = "Generating AI...";
+        btn.disabled = true;
+
+        var logsText = analysis.logs.length > 0
+          ? analysis.logs.map(function (l) {
+              return l.block + " -> Win: " + (l.win || "none") + " | Challenge: " + (l.challenge || "none");
+            }).join("\n")
+          : "No interval wins/challenges typed yet.";
+
+        var prompt =
+          "You are a concise, grounded Christian personal discipline coach.\n" +
+          "Analyze today's routine results and return ONLY valid JSON with keys:\n" +
+          '{"summary":"string","bullets":["string","string","string"],"quoteText":"string","quoteAuthor":"string"}\n\n' +
+          "Today's data:\n" +
+          "- Completion: " + analysis.pct + "% (" + analysis.completed.length + " done, " + analysis.missed.length + " missed)\n" +
+          "- Core values: Christian faith (Jesus at center, Fruits of the Spirit), football right-back training, 1+ daily edit, $100 Clipster / $150 total income / 5+ income flows, zero social media zoning out, 22:00 sleep.\n" +
+          "- Fasting before Jan 13, 2027 done: " + (appState.fastingMilestone ? "Yes" : "Not yet") + "\n" +
+          "- Logs:\n" + logsText + "\n\n" +
+          "Requirements:\n" +
+          "1) summary: 2-3 encouraging, honest sentences.\n" +
+          "2) bullets: exactly 3 concise practical action points for tomorrow tailored to today's challenges/wins.\n" +
+          "3) quoteText & quoteAuthor: 1 real, authentic quote (scripture or respected thinker) fitting today's experience. No fake quotes.";
+
+        var timeoutPromise = new Promise(function (_, reject) {
+          setTimeout(function () { reject(new Error("ai_timeout")); }, 16000);
+        });
+
+        Promise.race([window.puter.ai.chat(prompt), timeoutPromise])
+          .then(function (resp) {
+            var parsed = parseAiJson(extractPuterText(resp));
+            if (parsed && parsed.bullets.length > 0) {
+              appState.cachedAiReport = parsed;
+              safeSave(appState);
+              applyReportContent(parsed);
+            } else {
+              applyReportContent(generateOfflineReport(analysis));
+            }
+          })
+          .catch(function () {
+            // Silent seamless fallback with zero error alerts
+            if (!isAutoTrigger || !appState.cachedAiReport) {
+              applyReportContent(generateOfflineReport(analysis));
+            }
+          })
+          .finally(function () {
+            aiGenerating = false;
+            btn.textContent = "Generate AI Reflection & Quote";
+            btn.disabled = false;
+          });
+      }
+
+      function applyReportContent(reportObj) {
+        var badge = document.getElementById("reportModeBadge");
+        if (reportObj.mode === "ai") {
+          badge.textContent = "AI Reflection";
+          badge.className = "ai-badge";
+        } else {
+          badge.textContent = "Offline Engine";
+          badge.className = "ai-badge offline";
+        }
+
+        document.getElementById("repSummaryText").textContent = reportObj.summary;
+
+        var ul = document.getElementById("repBulletsList");
+        ul.innerHTML = "";
+        reportObj.bullets.forEach(function (b) {
+          var li = document.createElement("li");
+          li.textContent = b;
+          ul.appendChild(li);
+        });
+
+        document.getElementById("repQuoteText").textContent = "“" + reportObj.quoteText + "”";
+        document.getElementById("repQuoteAuthor").textContent = "— " + reportObj.quoteAuthor;
+      }
+
+      function renderReportUI() {
+        var now = new Date();
+        var todayKey = getLocalDateKey(now);
+        document.getElementById("reportSub").textContent =
+          now.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }) +
+          " • Sleep target 22:00";
+
+        var analysis = collectDayAnalysis();
+        document.getElementById("repPctVal").textContent = analysis.pct + "%";
+        document.getElementById("repDoneVal").textContent = String(analysis.completed.length);
+        document.getElementById("repMissedVal").textContent = String(analysis.missed.length);
+
+        var compUl = document.getElementById("completedTasksList");
+        var missUl = document.getElementById("missedTasksList");
+        compUl.innerHTML = "";
+        missUl.innerHTML = "";
+
+        if (analysis.completed.length === 0) {
+          var li0 = document.createElement("li");
+          li0.textContent = "None yet";
+          compUl.appendChild(li0);
+        } else {
+          analysis.completed.forEach(function (txt) {
+            var li = document.createElement("li");
+            li.textContent = txt;
+            compUl.appendChild(li);
+          });
+        }
+
+        if (analysis.missed.length === 0) {
+          var li1 = document.createElement("li");
+          li1.textContent = "All complete!";
+          missUl.appendChild(li1);
+        } else {
+          analysis.missed.forEach(function (txt) {
+            var li = document.createElement("li");
+            li.textContent = txt;
+            missUl.appendChild(li);
+          });
+        }
+
+        var logsEl = document.getElementById("reportLogs");
+        logsEl.innerHTML = "";
+        if (analysis.logs.length === 0) {
+          var p = document.createElement("p");
+          p.style.fontSize = "0.81rem";
+          p.style.color = "var(--text-muted)";
+          p.textContent = "No interval wins or challenges logged yet today.";
+          logsEl.appendChild(p);
+        } else {
+          analysis.logs.forEach(function (l) {
+            var row = document.createElement("div");
+            row.className = "log-row";
+
+            var title = document.createElement("div");
+            title.className = "log-row-title";
+            title.textContent = l.block;
+            row.appendChild(title);
+
+            if (l.win) {
+              var w = document.createElement("div");
+              w.style.color = "#63D19E";
+              w.textContent = "Win: " + l.win;
+              row.appendChild(w);
+            }
+            if (l.challenge) {
+              var c = document.createElement("div");
+              c.style.color = "#E7C860";
+              c.textContent = "Challenge: " + l.challenge;
+              row.appendChild(c);
+            }
+            logsEl.appendChild(row);
+          });
+        }
+
+        // Show cached AI report if from today; otherwise show offline fallback immediately
+        if (appState.cachedAiReport && appState.cachedAiReport.date === todayKey) {
+          applyReportContent(appState.cachedAiReport);
+        } else {
+          applyReportContent(generateOfflineReport(analysis));
+        }
+      }
+
+      /* ----------------------------------
+         8. Modal Helpers
+         ---------------------------------- */
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function isModalOpen(id) {
+        return document.getElementById(id).classList.contains("open");
+      }
+
+      /* ----------------------------------
+         9. 1-Second Clock Tick Loop
+         ---------------------------------- */
+      function tick() {
+        var now = new Date();
+        var todayKey = getLocalDateKey(now);
+
+        if (rolloverIfNeeded(appState, todayKey)) {
+          safeSave(appState);
+          lastAlertedBlockId = null;
+          lastAlertedReflectId = null;
+          reflectionManualMap = {};
+          renderStandardsModal();
+          populateSwitchSelect(getLivePhase(now).id);
+        }
+
+        // Digital Clock
+        document.getElementById("liveClock").textContent =
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+
+        // Jan 13, 2027 Countdown
+        var diff = TARGET_DATE.getTime() - now.getTime();
+        var janEl = document.getElementById("janCountdownPill");
+        if (diff > 0) {
+          var days = Math.floor(diff / 86400000);
+          var hrs = Math.floor((diff % 86400000) / 3600000);
+          janEl.textContent = "Jan 13, 2027: " + days + "d " + hrs + "h";
+        } else {
+          janEl.textContent = "Jan 13, 2027: Target Reached";
+        }
+
+        document.getElementById("streakPill").textContent = "Streak: " + appState.streak + "d";
+
+        var livePhase = getLivePhase(now);
+        var blockChanged = livePhase.id !== livePhaseId;
+
+        if (blockChanged) {
+          var isBoot = livePhaseId === null;
+          livePhaseId = livePhase.id;
+          populateSwitchSelect(livePhase.id);
+
+          if (!previewBlockId) {
+            renderFocusCard(livePhase);
+          }
+
+          if (isBoot) {
+            lastAlertedBlockId = livePhase.id;
+            if (livePhase.inFinalFive) {
+              lastAlertedReflectId = livePhase.id;
+            }
+          } else if (lastAlertedBlockId !== livePhase.id) {
+            lastAlertedBlockId = livePhase.id;
+            var msg = livePhase.block
+              ? "Active Block: " + livePhase.block.title + " (" + livePhase.block.start + " – " + livePhase.block.end + ")"
+              : "Lights Out: Rest & Sleep Window (22:00 – 07:30)";
+            triggerAlert("Routine Block Transition", msg, "block");
+          }
+        }
+
+        // 5-Minute End-of-Interval Reflection Trigger (once per block)
+        if (livePhase.block && livePhase.inFinalFive && lastAlertedReflectId !== livePhase.id) {
+          lastAlertedReflectId = livePhase.id;
+          if (!previewBlockId) {
+            renderFocusCard(livePhase);
+          }
+          triggerAlert(
+            "5-Minute Reflection",
+            "Final 5 minutes of " + livePhase.block.title + " — log your win & challenge.",
+            "reflect"
+          );
+        }
+
+        // Update Live Timer Digits & Bar
+        var digitsEl = document.getElementById("timerDigits");
+        var captionEl = document.getElementById("timerLabel");
+        var fillEl = document.getElementById("blockProgressBar");
+
+        if (previewBlockId) {
+          var pBlock = findBlock(previewBlockId);
+          captionEl.textContent = "Preview";
+          digitsEl.textContent = pBlock ? (pBlock.start + "–" + pBlock.end) : "--:--";
+          digitsEl.classList.remove("final-five");
+          fillEl.style.width = "0%";
+        } else if (livePhase.block) {
+          captionEl.textContent = livePhase.inFinalFive ? "Reflect • Ends In" : "Ends In";
+          digitsEl.textContent = fmtMMSS(livePhase.remainingSec);
+          digitsEl.classList.toggle("final-five", livePhase.inFinalFive);
+          fillEl.style.width = Math.min(100, Math.max(0, livePhase.progressPct)).toFixed(2) + "%";
+        } else {
+          captionEl.textContent = "07:30 Wake In";
+          digitsEl.textContent = fmtHHMMSS(livePhase.remainingSec);
+          digitsEl.classList.remove("final-five");
+          fillEl.style.width = Math.min(100, Math.max(0, livePhase.progressPct)).toFixed(2) + "%";
+        }
+
+        // 21:00 End-of-Day Report Auto-Open & Auto-AI (once per day)
+        var reportDockBtn = document.getElementById("openReportBtn");
+        var isEvening = now.getHours() >= 21;
+        reportDockBtn.classList.toggle("report-ready", isEvening);
+        document.getElementById("reportBadge").textContent = isEvening ? "Ready" : "21:00 AI";
+
+        if (isEvening && appState.autoReportOpenedDate !== todayKey) {
+          appState.autoReportOpenedDate = todayKey;
+          safeSave(appState);
+          renderReportUI();
+          openModal("reportModal");
+
+          if (isPuterAvailable() && appState.autoAiAttemptedDate !== todayKey && !appState.cachedAiReport) {
+            appState.autoAiAttemptedDate = todayKey;
+            safeSave(appState);
+            runAiReportGeneration(true);
+          }
+        }
+      }
+
+      /* ----------------------------------
+         10. Wire All Events
+         ---------------------------------- */
+      function setupEvents() {
+        window.addEventListener("online", updateNetworkPill);
+        window.addEventListener("offline", updateNetworkPill);
+
+        document.getElementById("alertsBtn").addEventListener("click", function () {
+          ensureAudioCtx();
+          audioUnlocked = true;
+          appState.soundEnabled = true;
+          safeSave(appState);
+          requestNotifications();
+          playChime("block");
+          updateAlertsBtn();
+        });
+
+        document.getElementById("testAlertBtn").addEventListener("click", function () {
+          ensureAudioCtx();
+          audioUnlocked = true;
+          appState.soundEnabled = true;
+          safeSave(appState);
+          updateAlertsBtn();
+          triggerAlert("Alert Test", "Sound chime and visual alert banner are active.", "block");
+        });
+
+        document.getElementById("dismissBannerBtn").addEventListener("click", function () {
+          document.getElementById("alertBanner").classList.remove("visible");
+        });
+
+        // Switch Block Dropdown
+        document.getElementById("switchSelect").addEventListener("change", function (e) {
+          previewBlockId = e.target.value === "__live__" ? null : e.target.value;
+          renderFocusCard(getLivePhase(new Date()));
+          tick();
+        });
+
+        document.getElementById("backToLiveBtn").addEventListener("click", function () {
+          previewBlockId = null;
+          document.getElementById("switchSelect").value = "__live__";
+          renderFocusCard(getLivePhase(new Date()));
+          tick();
+        });
+
+        // Reflection Box Toggle & Auto-Save
+        document.getElementById("reflectionToggleBtn").addEventListener("click", function () {
+          var targetId = previewBlockId || (livePhaseId !== "sleep" ? livePhaseId : null);
+          if (!targetId) return;
+          var card = document.getElementById("reflectionCard");
+          var nextOpen = !card.classList.contains("open");
+          reflectionManualMap[targetId] = nextOpen;
+          card.classList.toggle("open", nextOpen);
+          this.setAttribute("aria-expanded", String(nextOpen));
+        });
+
+        function saveReflectionInputs() {
+          var targetId = previewBlockId || (livePhaseId !== "sleep" ? livePhaseId : null);
+          if (!targetId) return;
+          var w = document.getElementById("winInput").value;
+          var c = document.getElementById("challengeInput").value;
+          appState.reflections[targetId] = { win: w, challenge: c };
+          safeSave(appState);
+          document.getElementById("reflectionHint").textContent = (w.trim() || c.trim()) ? "Saved" : "Win / Challenge";
+          if (isModalOpen("reportModal")) renderReportUI();
+        }
+
+        document.getElementById("winInput").addEventListener("input", saveReflectionInputs);
+        document.getElementById("challengeInput").addEventListener("input", saveReflectionInputs);
+
+        // Daily Standards & Goals Modal
+        document.getElementById("openStandardsBtn").addEventListener("click", function () {
+          renderStandardsModal();
+          openModal("standardsModal");
+        });
+        document.getElementById("closeStandardsBtn").addEventListener("click", function () {
+          closeModal("standardsModal");
+        });
+
+        document.getElementById("fastingMilestoneCb").addEventListener("change", function (e) {
+          appState.fastingMilestone = e.target.checked;
+          safeSave(appState);
+        });
+
+        document.querySelectorAll(".step-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var g = btn.dataset.goal;
+            var d = Number(btn.dataset.delta);
+            if (g === "clipster") appState.clipsterIncome = Math.max(0, appState.clipsterIncome + d);
+            else if (g === "totalIncome") appState.totalIncome = Math.max(0, appState.totalIncome + d);
+            else if (g === "flows") appState.incomeFlows = Math.max(0, appState.incomeFlows + d);
+            safeSave(appState);
+            renderTrackers();
+          });
+        });
+
+        document.getElementById("clipsterInput").addEventListener("input", function (e) {
+          appState.clipsterIncome = Math.max(0, Number(e.target.value) || 0);
+          safeSave(appState);
+          renderTrackers();
+        });
+        document.getElementById("totalIncomeInput").addEventListener("input", function (e) {
+          appState.totalIncome = Math.max(0, Number(e.target.value) || 0);
+          safeSave(appState);
+          renderTrackers();
+        });
+        document.getElementById("flowsInput").addEventListener("input", function (e) {
+          appState.incomeFlows = Math.max(0, Math.floor(Number(e.target.value) || 0));
+          safeSave(appState);
+          renderTrackers();
+        });
+
+        // Daily Report Modal
+        function openDailyReport() {
+          renderReportUI();
+          openModal("reportModal");
+        }
+        document.getElementById("openReportBtn").addEventListener("click", openDailyReport);
+        document.getElementById("sleepReportBtn").addEventListener("click", openDailyReport);
+        document.getElementById("closeReportBtn").addEventListener("click", function () {
+          closeModal("reportModal");
+        });
+
+        document.getElementById("generateAiBtn").addEventListener("click", function () {
+          runAiReportGeneration(false);
+        });
+
+        // Reset Confirmation Modal
+        document.getElementById("resetTodayBtn").addEventListener("click", function () {
+          openModal("resetConfirmModal");
+        });
+        document.getElementById("cancelResetBtn").addEventListener("click", function () {
+          closeModal("resetConfirmModal");
+        });
+        document.getElementById("confirmResetBtn").addEventListener("click", function () {
+          appState.dailyChecks = {};
+          appState.nonNegChecks = {};
+          appState.reflections = {};
+          appState.cachedAiReport = null;
+          safeSave(appState);
+          closeModal("resetConfirmModal");
+          var live = getLivePhase(new Date());
+          populateSwitchSelect(live.id);
+          renderFocusCard(live);
+          renderStandardsModal();
+          if (isModalOpen("reportModal")) renderReportUI();
+        });
+
+        // Backdrop click to close modals
+        ["standardsModal", "reportModal", "resetConfirmModal"].forEach(function (id) {
+          document.getElementById(id).addEventListener("click", function (e) {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        // Resync on wake / tab focus
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) tick();
+        });
+      }
+
+      /* ----------------------------------
+         11. Bootstrap
+         ---------------------------------- */
+      updateNetworkPill();
+      updateAlertsBtn();
+      renderStandardsModal();
+      setupEvents();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
